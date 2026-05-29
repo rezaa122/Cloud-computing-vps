@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Cloud Computing - Universitas Pamulang</title>
+
+  <!-- ============================================================
+       Font Awesome CDN - Untuk ikon tanpa perlu menyimpan file gambar
+       ============================================================ -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- ============================================================
+       Google Fonts CDN - Orbitron (display) + Exo 2 (body)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES (Variabel Warna & Desain)
+       Ubah nilai di sini untuk mengganti tema secara global
+       ============================================================ */
+    :root {
+      --bg-primary:    #050a14;       /* Latar belakang utama - navy sangat gelap  */
+      --bg-secondary:  #0a1628;       /* Latar belakang card / section             */
+      --bg-card:       #0d1e35;       /* Warna dasar card                          */
+      --accent-cyan:   #00d4ff;       /* Aksen utama - cyan elektrik               */
+      --accent-blue:   #0066ff;       /* Aksen sekunder - biru neon                */
+      --accent-teal:   #00ffcc;       /* Aksen tersier - teal                      */
+      --text-primary:  #e8f4fd;       /* Teks utama - hampir putih                 */
+      --text-secondary:#8ab4d4;       /* Teks sekunder - biru abu-abu              */
+      --text-muted:    #3d6080;       /* Teks redup / label kecil                  */
+      --border-glow:   rgba(0, 212, 255, 0.25);   /* Warna border dengan efek glow */
+      --shadow-glow:   0 0 30px rgba(0, 212, 255, 0.15);  /* Shadow card utama     */
+      --shadow-hover:  0 0 50px rgba(0, 212, 255, 0.35);  /* Shadow saat hover     */
+      --grid-line:     rgba(0, 212, 255, 0.06);   /* Warna garis grid background   */
+      --font-display:  'Orbitron', monospace;      /* Font untuk judul besar        */
+      --font-body:     'Exo 2', sans-serif;        /* Font untuk teks konten        */
+      --radius:        12px;          /* Border radius standar                     */
+      --transition:    0.35s cubic-bezier(0.4, 0, 0.2, 1); /* Transisi animasi    */
+    }
+
+    /* ============================================================
+       RESET & BASE STYLES
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      /* Efek grid "blueprint" di latar belakang menggunakan CSS gradient */
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       SCANLINE OVERLAY - Efek layar monitor retro-futuristik
+       ============================================================ */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.03) 2px,
+        rgba(0, 0, 0, 0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ============================================================
+       WRAPPER - Pembungkus konten utama
+       ============================================================ */
+    .wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ============================================================
+       TOP BAR - Strip tipis di paling atas halaman
+       ============================================================ */
+    .top-bar {
+      width: 100%;
+      background: rgba(0, 212, 255, 0.08);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-family: var(--font-display);
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .top-bar .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      margin-right: 6px;
+      /* Animasi berkedip untuk status "online" */
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--accent-teal); }
+      50%       { opacity: 0.4; box-shadow: none; }
+    }
+
+    /* ============================================================
+       HEADER - Area judul utama halaman
+       ============================================================ */
+    header {
+      padding: 70px 24px 50px;
+      text-align: center;
+      position: relative;
+      /* Radial gradient cahaya di belakang header */
+      background: radial-gradient(ellipse 80% 60% at 50% 0%,
+        rgba(0, 102, 255, 0.12) 0%,
+        transparent 70%);
+    }
+
+    /* Garis dekoratif kiri-kanan judul */
+    header::before,
+    header::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan));
+    }
+    header::before { left: 2%;  }
+    header::after  { right: 2%; transform: scaleX(-1); }
+
+    /* Badge / label di atas judul */
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid var(--border-glow);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.72rem;
+      font-family: var(--font-display);
+      color: var(--accent-cyan);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      /* Animasi masuk dari atas */
+      animation: slide-down 0.6s ease both;
+    }
+
+    .header-badge i {
+      font-size: 0.8rem;
+    }
+
+    /* Judul utama H1 */
+    .header-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 3.2rem); /* Responsif: menyesuaikan ukuran layar */
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      /* Efek teks bergradien */
+      background: linear-gradient(135deg, #ffffff 20%, var(--accent-cyan) 60%, var(--accent-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      animation: slide-down 0.6s 0.1s ease both;
+    }
+
+    /* Sub-judul / deskripsi server */
+    .header-subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      animation: slide-down 0.6s 0.2s ease both;
+    }
+
+    .header-subtitle i {
+      color: var(--accent-cyan);
+    }
+
+    /* Teks nama domain dengan styling khusus */
+    .header-subtitle .domain {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent-cyan);
+      background: rgba(0, 212, 255, 0.08);
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-glow);
+    }
+
+    /* Divider dekoratif di bawah header */
+    .header-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 40px;
+      animation: fade-in 0.8s 0.4s ease both;
+    }
+    .header-divider::before,
+    .header-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-glow));
+    }
+    .header-divider::after {
+      transform: scaleX(-1);
+    }
+    .header-divider span {
+      font-family: var(--font-display);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       MAIN CONTENT AREA
+       ============================================================ */
+    main {
+      padding: 20px 0 60px;
+    }
+
+    /* Label section "Modul Praktikum" */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-glow);
+    }
+    .section-label i {
+      color: var(--accent-cyan);
+    }
+
+    /* ============================================================
+       CARD GRID - Layout kartu pertemuan menggunakan CSS Grid
+       ============================================================ */
+    .card-grid {
+      display: grid;
+      /* Auto-fit: kolom minimum 280px, maksimum 1 bagian ruang tersedia */
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    /* ============================================================
+       CARD - Kartu untuk setiap pertemuan
+       ============================================================ */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      /* Transisi untuk efek hover */
+      transition:
+        transform var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition);
+      /* Animasi masuk secara bertahap (staggered) */
+      animation: fade-up 0.6s ease both;
+    }
+
+    /* Stagger delay untuk setiap card agar animasi muncul berurutan */
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+    /* Efek cahaya garis di pojok kiri-atas card (dekoratif) */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    /* Efek background radial saat hover */
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%,
+        rgba(0, 212, 255, 0.05) 0%,
+        transparent 70%);
+      opacity: 0;
+      transition: opacity var(--transition);
+      pointer-events: none;
+    }
+
+    /* --- HOVER EFFECT pada card --- */
+    .card:hover {
+      transform: translateY(-6px);                    /* Naik sedikit ke atas      */
+      border-color: rgba(0, 212, 255, 0.5);           /* Border lebih terang       */
+      box-shadow: var(--shadow-hover);                /* Shadow glow lebih kuat    */
+    }
+    .card:hover::before { opacity: 1; }              /* Garis atas muncul         */
+    .card:hover::after  { opacity: 1; }              /* Radial background muncul  */
+
+    /* Nomor pertemuan (badge di pojok kanan atas) */
+    .card-meeting-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-family: var(--font-display);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(0, 212, 255, 0.1);
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Wrapper ikon utama card */
+    .card-icon-wrapper {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      position: relative;
+      /* Transisi warna ikon saat card di-hover */
+      transition: transform var(--transition);
+    }
+    .card:hover .card-icon-wrapper {
+      transform: scale(1.1) rotate(-3deg);
+    }
+
+    /* Ikon di dalam wrapper */
+    .card-icon-wrapper i {
+      font-size: 1.8rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Variasi warna per card menggunakan modifier class */
+    .card-icon-wrapper.cyan  { background: rgba(0, 212, 255, 0.12); }
+    .card-icon-wrapper.cyan  i { color: var(--accent-cyan); }
+    .card-icon-wrapper.cyan::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .card-icon-wrapper.blue  { background: rgba(0, 102, 255, 0.12); }
+    .card-icon-wrapper.blue  i { color: #4d9fff; }
+
+    .card-icon-wrapper.teal  { background: rgba(0, 255, 204, 0.1); }
+    .card-icon-wrapper.teal  i { color: var(--accent-teal); }
+
+    .card-icon-wrapper.violet { background: rgba(130, 80, 255, 0.12); }
+    .card-icon-wrapper.violet i { color: #a57cff; }
+
+    .card:hover .card-icon-wrapper::after { opacity: 1; }
+
+    /* Judul card / topik pertemuan */
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    /* Deskripsi singkat topik */
+    .card-description {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      font-weight: 300;
+      margin-bottom: 24px;
+    }
+
+    /* Daftar poin / materi per card */
+    .card-topics {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-topics li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* Bullet ikon kecil di setiap poin */
+    .card-topics li i {
+      font-size: 0.65rem;
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    /* Divider tipis di dalam card */
+    .card-divider {
+      height: 1px;
+      background: var(--border-glow);
+      margin: 20px 0;
+    }
+
+    /* Status badge di bawah card */
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-family: var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .card-status.done {
+      background: rgba(0, 255, 153, 0.08);
+      color: #00ff99;
+      border: 1px solid rgba(0, 255, 153, 0.2);
+    }
+    .card-status.done i { font-size: 0.6rem; }
+
+    /* ============================================================
+       INFO STRIP - Strip informasi server di bawah grid card
+       ============================================================ */
+    .info-strip {
+      margin-top: 40px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;            /* Wrap otomatis di layar kecil */
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .info-item i {
+      font-size: 1.2rem;
+      color: var(--accent-cyan);
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 212, 255, 0.08);
+      border-radius: 8px;
+      border: 1px solid var(--border-glow);
+    }
+
+    .info-item-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .info-item-value {
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-family: var(--font-display);
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    footer {
+      border-top: 1px solid var(--border-glow);
+      padding: 28px 24px;
+      text-align: center;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .footer-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .footer-text i {
+      color: #ff4466;              /* Ikon hati warna merah */
+    }
+
+    .footer-text strong {
+      color: var(--accent-cyan);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+    }
+
+    /* ============================================================
+       KEYFRAME ANIMATIONS
+       ============================================================ */
+
+    /* Animasi slide dari atas */
+    @keyframes slide-down {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animasi muncul dari bawah */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animasi fade in biasa */
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ============================================================
+       RESPONSIVE DESIGN - Media Queries
+       ============================================================ */
+
+    /* Tablet dan layar sedang */
+    @media (max-width: 768px) {
+      header {
+        padding: 50px 16px 36px;
+      }
+      header::before,
+      header::after {
+        display: none;         /* Sembunyikan garis dekoratif di mobile */
+      }
+      .card-grid {
+        grid-template-columns: 1fr; /* Satu kolom di mobile */
+        gap: 16px;
+      }
+      .info-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+    }
+
+    /* Layar sangat kecil */
+    @media (max-width: 480px) {
+      .top-bar {
+        font-size: 0.62rem;
+        padding: 7px 14px;
+      }
+      .wrapper {
+        padding: 0 14px;
+      }
+      .card {
+        padding: 24px 20px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       TOP BAR - Status bar atas
+       ============================================================ -->
+  <div class="top-bar">
+    <span><span class="status-dot"></span>SERVER ONLINE</span>
+    <span>DEBIAN 12 BOOKWORM &nbsp;|&nbsp; APACHE/2.4</span>
+    <span>reza.local</span>
+  </div>
+
+  <!-- ============================================================
+       HEADER - Judul dan sub-judul halaman
+       ============================================================ -->
+  <header>
+    <div class="wrapper">
+
+      <!-- Badge label di atas judul -->
+      <div class="header-badge">
+        <i class="fa-solid fa-cloud"></i>
+        Universitas Pamulang &mdash; Teknik Informatika
+      </div>
+
+      <!-- Judul utama -->
+      <h1 class="header-title">
+        Lab Cloud Computing
+      </h1>
+
+      <!-- Sub-judul dengan nama domain server -->
+      <p class="header-subtitle">
+        <i class="fa-solid fa-circle-nodes"></i>
+        Konfigurasi Server Debian &nbsp;&mdash;&nbsp;
+        <span class="domain">
+          <i class="fa-solid fa-server"></i>&nbsp; reza.local
+        </span>
+      </p>
+
+      <!-- Divider dekoratif -->
+      <div class="header-divider">
+        <span>Modul Praktikum</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN CONTENT - Grid kartu pertemuan
+       ============================================================ -->
+  <main>
+    <div class="wrapper">
+
+      <!-- Label section -->
+      <div class="section-label">
+        <i class="fa-solid fa-book-open"></i>
+        Daftar Pertemuan
+      </div>
+
+      <!-- --------------------------------------------------------
+           CARD GRID - 4 kartu pertemuan menggunakan CSS Grid
+           -------------------------------------------------------- -->
+      <div class="card-grid">
+
+        <!-- ======================================================
+             CARD 1: Instalasi Debian 12
+             ====================================================== -->
+        <div class="card">
+          <!-- Badge nomor pertemuan -->
+          <span class="card-meeting-badge">Pertemuan 01</span>
+
+          <!-- Ikon utama - fa-server untuk server/instalasi -->
+          <div class="card-icon-wrapper cyan">
+            <i class="fa-solid fa-server"></i>
+          </div>
+
+          <!-- Judul topik -->
+          <h2 class="card-title">Instalasi Debian 12</h2>
+
+          <!-- Deskripsi singkat -->
+          <p class="card-description">
+            Proses instalasi sistem operasi Debian 12 Bookworm sebagai fondasi
+            infrastruktur server cloud computing.
+          </p>
+
+          <div class="card-divider"></div>
+
+          <!-- Poin-poin materi yang dipelajari -->
+          <ul class="card-topics">
+            <li><i class="fa-solid fa-chevron-right"></i> Persiapan media instalasi & ISO</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Konfigurasi partisi disk</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Setup user & root password</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Instalasi paket base system</li>
+          </ul>
+
+          <div class="card-divider"></div>
+
+          <!-- Status badge -->
+          <span class="card-status done">
+            <i class="fa-solid fa-circle-check"></i> Selesai
+          </span>
+        </div>
+        <!-- akhir card 1 -->
+
+        <!-- ======================================================
+             CARD 2: Konfigurasi IP Static & Networking
+             ====================================================== -->
+        <div class="card">
+          <span class="card-meeting-badge">Pertemuan 02</span>
+
+          <!-- Ikon - fa-network-wired untuk jaringan -->
+          <div class="card-icon-wrapper blue">
+            <i class="fa-solid fa-network-wired"></i>
+          </div>
+
+          <h2 class="card-title">IP Static &amp; Networking</h2>
+
+          <p class="card-description">
+            Konfigurasi alamat IP statis dan pengaturan antarmuka jaringan
+            untuk konektivitas server yang stabil dan konsisten.
+          </p>
+
+          <div class="card-divider"></div>
+
+          <ul class="card-topics">
+            <li><i class="fa-solid fa-chevron-right"></i> Edit file <code>/etc/network/interfaces</code></li>
+            <li><i class="fa-solid fa-chevron-right"></i> Konfigurasi gateway & subnet mask</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Setting DNS resolver</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Verifikasi konektivitas dengan ping</li>
+          </ul>
+
+          <div class="card-divider"></div>
+
+          <span class="card-status done">
+            <i class="fa-solid fa-circle-check"></i> Selesai
+          </span>
+        </div>
+        <!-- akhir card 2 -->
+
+        <!-- ======================================================
+             CARD 3: DNS Server BIND9
+             ====================================================== -->
+        <div class="card">
+          <span class="card-meeting-badge">Pertemuan 03</span>
+
+          <!-- Ikon - fa-globe untuk DNS/domain -->
+          <div class="card-icon-wrapper teal">
+            <i class="fa-solid fa-globe"></i>
+          </div>
+
+          <h2 class="card-title">DNS Server BIND9</h2>
+
+          <p class="card-description">
+            Implementasi DNS server lokal menggunakan BIND9 untuk resolusi
+            nama domain <em>reza.local</em> di jaringan internal.
+          </p>
+
+          <div class="card-divider"></div>
+
+          <ul class="card-topics">
+            <li><i class="fa-solid fa-chevron-right"></i> Instalasi paket <code>bind9</code></li>
+            <li><i class="fa-solid fa-chevron-right"></i> Konfigurasi zone forward & reverse</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Buat record A & PTR</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Uji resolusi dengan <code>nslookup</code></li>
+          </ul>
+
+          <div class="card-divider"></div>
+
+          <span class="card-status done">
+            <i class="fa-solid fa-circle-check"></i> Selesai
+          </span>
+        </div>
+        <!-- akhir card 3 -->
+
+        <!-- ======================================================
+             CARD 4: Web Server Apache2
+             ====================================================== -->
+        <div class="card">
+          <span class="card-meeting-badge">Pertemuan 04</span>
+
+          <!-- Ikon - fa-code untuk web server / coding -->
+          <div class="card-icon-wrapper violet">
+            <i class="fa-solid fa-code"></i>
+          </div>
+
+          <h2 class="card-title">Web Server Apache2</h2>
+
+          <p class="card-description">
+            Instalasi dan konfigurasi Apache2 sebagai web server, termasuk
+            pembuatan Virtual Host untuk domain <em>reza.local</em>.
+          </p>
+
+          <div class="card-divider"></div>
+
+          <ul class="card-topics">
+            <li><i class="fa-solid fa-chevron-right"></i> Instalasi paket <code>apache2</code></li>
+            <li><i class="fa-solid fa-chevron-right"></i> Konfigurasi Virtual Host</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Manajemen <code>a2ensite</code> & modul</li>
+            <li><i class="fa-solid fa-chevron-right"></i> Deploy halaman HTML ke <code>/var/www/</code></li>
+          </ul>
+
+          <div class="card-divider"></div>
+
+          <span class="card-status done">
+            <i class="fa-solid fa-circle-check"></i> Selesai
+          </span>
+        </div>
+        <!-- akhir card 4 -->
+
+      </div>
+      <!-- akhir .card-grid -->
+
+      <!-- --------------------------------------------------------
+           INFO STRIP - Informasi teknis server
+           -------------------------------------------------------- -->
+      <div class="info-strip">
+
+        <div class="info-item">
+          <i class="fa-brands fa-linux"></i>
+          <div>
+            <div class="info-item-label">OS</div>
+            <div class="info-item-value">Debian 12 Bookworm</div>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <i class="fa-solid fa-network-wired"></i>
+          <div>
+            <div class="info-item-label">IP Address</div>
+            <div class="info-item-value">192.168.x.x (Static)</div>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <i class="fa-solid fa-globe"></i>
+          <div>
+            <div class="info-item-label">Domain</div>
+            <div class="info-item-value">reza.local</div>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <i class="fa-solid fa-code"></i>
+          <div>
+            <div class="info-item-label">Web Server</div>
+            <div class="info-item-value">Apache2 / 2.4</div>
+          </div>
+        </div>
+
+      </div>
+      <!-- akhir .info-strip -->
+
+    </div>
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer>
+    <p class="footer-text">
+      Developed with <i class="fa-solid fa-heart"></i> by
+      <strong>Muhammad Reza</strong>
+      &mdash; Teknik Informatika UNPAM
+    </p>
+  </footer>
+
+</body>
+</html>
